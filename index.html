@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <title>App State Campus Food Pantry Map</title>
+
+
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+    }
+
+
+    h1.map-title {
+      text-align: center;
+      font-size: 28px;
+      margin: 15px 0 5px;
+      font-weight: bold;
+    }
+
+    .map-description {
+      text-align: center;
+      font-size: 16px;
+      max-width: 700px;
+      margin: 0 auto 15px;
+      padding: 10px 15px;
+      background: #f4f4f4;
+      border-radius: 8px;
+      box-shadow: 0 0 6px rgba(0,0,0,0.15);
+    }
+
+
+    #map {
+      height: calc(100vh - 200px);
+      width: 100%;
+    }
+
+
+    #legend {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: white;
+      padding: 12px 15px;
+      border-radius: 8px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.25);
+      font-size: 14px;
+    }
+    #legend h4 {
+      margin: 0 0 6px;
+      font-size: 16px;
+    }
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+ 
+    .custom-icon i {
+      font-size: 22px;
+      color: #b72222af;
+    }
+  </style>
+</head>
+
+<body>
+
+
+  <h1 class="map-title">
+
+  <!-- Add your logo right here -->
+  <img src="sustain.png" 
+       alt="Sustain Appalachian Logo" 
+       class="header-logo"
+       style="height: 60px; margin-bottom: 5px;">
+       
+  <br>
+
+  App State Campus Food Pantry Map  
+  <br>
+
+  <a href="https://foodpantry.appstate.edu" 
+     target="_blank" 
+     class="header-link" 
+     style="font-size: 0.8rem;">
+    Visit the App State Food Pantry Website
+  </a>
+</h1>
+
+<div class="map-description">
+  This interactive map shows the food pantries available across App State’s campus,
+  including building locations, hours of operation, and additional resources for students.
+</div>
+
+
+  <div id="map"></div>
+
+
+  <div id="legend">
+    <h4>Legend</h4>
+    <div class="legend-item">
+      <i class="fa-solid fa-apple-whole"></i> Food Pantry
+    </div>
+  </div>
+
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+
+  const map = L.map('map').setView([36.2135, -81.6800], 15);
+
+
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
+  }).addTo(map);
+
+
+  const appleIcon = L.divIcon({
+    html: '<div class="custom-icon"><i class="fa-solid fa-apple-whole"></i></div>',
+    className: '',
+    iconSize: [30, 30],
+    iconAnchor: [15, 15]
+  });
+
+ 
+  fetch("map (5).geojson")
+    .then(response => response.json())
+    .then(geojson => {
+
+      geojson.features.forEach(feature => {
+        const props = feature.properties;
+        const coords = feature.geometry.coordinates;
+
+        const lng = coords[0];
+        const lat = coords[1];
+
+    
+        const popup = `
+          <strong>${props["Pantry"]}</strong><br>
+          ${props["Building Location/Room Number"]}<br>
+          <strong>Hours:</strong> ${props["Hours"]}<br>
+          <strong>Info:</strong> ${props["Extra Info"]}
+        `;
+
+     
+        L.marker([lat, lng], { icon: appleIcon })
+          .addTo(map)
+          .bindPopup(popup);
+      });
+
+      
+      const allCoords = geojson.features.map(f => {
+        const c = f.geometry.coordinates;
+        return [c[1], c[0]];
+      });
+
+      const bounds = L.latLngBounds(allCoords);
+      map.fitBounds(bounds.pad(0.2));
+    })
+    .catch(err => console.error("Error loading GeoJSON:", err));
+</script>
+</body>
+</html>
+
